@@ -1,24 +1,34 @@
 import requests
 from bs4 import BeautifulSoup
 
+headers = {
+    "User-Agent": "Mozilla/5.0"
+}
+
 def crawl(url):
     print("[*] Crawling:", url)
 
-    try:
-        res = requests.get(url)
-        soup = BeautifulSoup(res.text, "html.parser")
+    links = set()
 
-        links = set()
+    try:
+        res = requests.get(url, headers=headers, timeout=5)
+        soup = BeautifulSoup(res.text, "html.parser")
 
         for a in soup.find_all("a", href=True):
             link = a["href"]
+
             if link.startswith("/"):
-                link = url + link
-            links.add(link)
+                link = url.rstrip("/") + link
 
-        print(f"[+] Found {len(links)} links")
-        return list(links)
+            if link.startswith("http"):
+                links.add(link)
 
-    except:
-        print("[-] Crawling failed")
-        return []
+    except Exception as e:
+        print("Crawling error:", e)
+
+    if not links:
+        print("[INFO] No links found, scanning main URL only")
+        links.add(url)
+
+    print(f"[+] Found {len(links)} links")
+    return list(links)

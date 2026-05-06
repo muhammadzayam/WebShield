@@ -17,6 +17,10 @@ def generate_report(url):
         f.write(f"Date: {datetime.now()}\n\n")
 
         f.write("----- FINDINGS -----\n")
+
+        if not report_data:
+            f.write("No vulnerabilities detected.\n")
+
         for line in report_data:
             f.write(line + "\n")
 
